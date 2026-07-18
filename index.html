@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#06090F">
+<title>G</title>
+<style>
+:root{
+  --bg:#06090F; --bg2:#0A1019;
+  --card:rgba(255,255,255,.038); --line:rgba(255,255,255,.075);
+  --ocean:#3E8BFF; --ocean2:#56C8FF; --deep:#1B4FA8;
+  --green:#3DD68C; --red:#FF6B7A; --amber:#F2C46B;
+  --txt:#EAF0F7; --mut:#79879A; --dim:#4E5A6B;
+  --r:20px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;overscroll-behavior:none}
+body{min-height:100vh}
+.num{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+button,input,select{font-family:inherit;color:inherit}
+input{font-variant-numeric:tabular-nums}
+
+/* ---------- shell ---------- */
+#app{padding:calc(var(--safe-t) + 14px) 16px calc(104px + var(--safe-b));max-width:560px;margin:0 auto}
+.head{display:flex;align-items:baseline;justify-content:space-between;margin:2px 2px 18px}
+.wordmark{font-size:26px;font-weight:700;letter-spacing:-.04em;
+  background:linear-gradient(140deg,#fff 10%,var(--ocean2) 60%,var(--deep) 130%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.head .sub{font-size:11px;color:var(--dim);letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:12px;
+  backdrop-filter:blur(20px)}
+.card.flush{padding:16px 0 10px}
+.lbl{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.big{font-size:38px;font-weight:600;letter-spacing:-.035em;margin:8px 0 0}
+.mid{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.small{font-size:13px;color:var(--mut)}
+.pos{color:var(--green)} .neg{color:var(--red)} .mutc{color:var(--mut)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sep{height:1px;background:var(--line);margin:14px 0}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;
+  background:rgba(62,139,255,.13);color:var(--ocean2)}
+.pill.g{background:rgba(61,214,140,.12);color:var(--green)}
+.pill.r{background:rgba(255,107,122,.12);color:var(--red)}
+
+/* ---------- risk ladder (signature) ---------- */
+.ladder{position:relative;height:64px;margin:14px 0 6px}
+.rail{position:absolute;left:0;right:0;top:26px;height:6px;border-radius:6px;overflow:hidden;
+  background:linear-gradient(90deg,rgba(255,107,122,.35),rgba(242,196,107,.3),rgba(62,139,255,.45))}
+.railfill{position:absolute;top:26px;left:0;height:6px;border-radius:6px;
+  background:linear-gradient(90deg,var(--deep),var(--ocean),var(--ocean2));
+  box-shadow:0 0 22px rgba(62,139,255,.55);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.knob{position:absolute;top:18px;width:22px;height:22px;border-radius:50%;background:#fff;
+  box-shadow:0 0 0 4px rgba(62,139,255,.22),0 6px 18px rgba(0,0,0,.6);transform:translateX(-11px);
+  transition:left .7s cubic-bezier(.2,.8,.2,1)}
+.tick{position:absolute;top:40px;font-size:10px;color:var(--dim);transform:translateX(-50%)}
+.tick b{display:block;width:1px;height:8px;background:rgba(255,255,255,.14);margin:-14px auto 3px}
+
+/* ---------- chart ---------- */
+.chart{width:100%;height:150px;display:block}
+.ddchart{width:100%;height:44px;display:block;margin-top:2px}
+
+/* ---------- buttons ---------- */
+.btn{display:block;width:100%;border:none;border-radius:16px;padding:16px;font-size:16px;font-weight:600;
+  letter-spacing:-.01em;background:linear-gradient(135deg,var(--ocean),var(--deep));color:#fff;
+  box-shadow:0 8px 26px rgba(27,79,168,.4);transition:transform .12s,filter .12s}
+.btn:active{transform:scale(.975);filter:brightness(1.1)}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--txt);box-shadow:none}
+.btn.danger{background:rgba(255,107,122,.12);color:var(--red);box-shadow:none;border:1px solid rgba(255,107,122,.2)}
+.btn.sm{padding:12px;font-size:14px;border-radius:13px}
+
+.seg{display:flex;background:rgba(255,255,255,.05);border-radius:14px;padding:4px;gap:4px;border:1px solid var(--line)}
+.seg button{flex:1;border:none;background:transparent;color:var(--mut);padding:11px 6px;border-radius:11px;
+  font-size:14px;font-weight:600;transition:.18s}
+.seg button.on{background:rgba(255,255,255,.1);color:var(--txt);box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.seg button.on.up{background:rgba(61,214,140,.16);color:var(--green)}
+.seg button.on.dn{background:rgba(255,107,122,.16);color:var(--red)}
+
+.field{margin-bottom:10px}
+.field label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);
+  font-weight:600;margin:0 0 6px 3px}
+.field input{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;
+  padding:14px;font-size:17px;font-weight:500;outline:none;transition:.18s;
+  font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.field input:focus{border-color:rgba(62,139,255,.55);background:rgba(62,139,255,.07)}
+.field input::placeholder{color:var(--dim)}
+
+/* ---------- lists ---------- */
+.item{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:none}
+.item .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.item .mainl{flex:1;min-width:0}
+.item .t1{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.item .t2{font-size:12px;color:var(--mut);margin-top:3px}
+.item .val{text-align:right;font-weight:600;font-size:15px}
+.empty{text-align:center;padding:34px 20px;color:var(--dim)}
+.empty .e1{font-size:15px;color:var(--mut);font-weight:600;margin-bottom:6px}
+.empty .e2{font-size:13px}
+
+/* ---------- tabbar ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:space-around;
+  padding:9px 4px calc(8px + var(--safe-b));background:rgba(8,12,19,.78);backdrop-filter:blur(28px) saturate(1.6);
+  border-top:1px solid var(--line)}
+.tabbar button{background:none;border:none;flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+  color:var(--dim);font-size:9.5px;font-weight:600;letter-spacing:.01em;padding:4px 0;transition:.18s}
+.tabbar button.on{color:var(--ocean2)}
+.tabbar svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- sheet ---------- */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);z-index:50;opacity:0;
+  pointer-events:none;transition:opacity .28s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;background:var(--bg2);border-top:1px solid var(--line);
+  border-radius:26px 26px 0 0;padding:10px 18px calc(24px + var(--safe-b));transform:translateY(102%);
+  transition:transform .38s cubic-bezier(.2,.9,.25,1);max-height:88vh;overflow-y:auto;max-width:560px;margin:0 auto}
+.sheet.on{transform:translateY(0)}
+.grab{width:38px;height:4px;border-radius:4px;background:rgba(255,255,255,.16);margin:0 auto 16px}
+.sheet h3{margin:0 0 16px;font-size:20px;font-weight:650;letter-spacing:-.02em}
+
+.chipwrap{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:12px;padding:10px 13px;
+  font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.chip:active{background:rgba(255,255,255,.12)}
+.chip.up{color:var(--green);border-color:rgba(61,214,140,.24)}
+.chip.dn{color:var(--red);border-color:rgba(255,107,122,.24)}
+.simchip{display:inline-flex;align-items:center;gap:7px;border-radius:11px;padding:8px 11px;font-size:13px;
+  font-weight:700;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.fade{animation:fade .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="tabbar" id="tabs"></nav>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   G — moteur de gestion dynamique du risque
+   Couche 1 : ENGINE (aucune dépendance à l'interface)
+   ══════════════════════════════════════════════════════════ */
+const R_MAX = 5.0;     // % — fixe, jamais modifiable
+const R_STD = 2.5;     // % — fixe, jamais modifiable
+const DEBT_RATIO = 0.5; // une perte crée une dette de 50 % de la perte nette
+
+/* Facteur de réduction du droit au risque.
+   D = dette en cours exprimée en R (dette / (capital × 5 %)).
+   Réduction linéaire par palier ; chaque palier de 0.5 D divise le droit par 2.
+   D=0 → 5 %  |  D=0.125 (perte 0.25R) → 4.375 %  |  D=0.25 (0.5R) → 3.75 %  |  D=0.5 (1R) → 2.5 %
+   Puis le même principe continue indéfiniment : aucun palier maximal, jamais zéro. */
+function riskFactor(D){
+  if(!isFinite(D) || D<=0) return 1;
+  const n = Math.floor(D/0.5);
+  if(n>60) return Math.pow(0.5,60);
+  return Math.pow(0.5,n) * (1 - (D - 0.5*n));
+}
+
+/* Reconstruit intégralement l'état à partir de l'historique. Rien n'est stocké en valeur finale. */
+function engine(st){
+  const items=[];
+  (st.events||[]).forEach(e=>items.push({at:e.at,kind:'flow',e}));
+  (st.trades||[]).filter(t=>t.status==='closed').forEach(t=>items.push({at:t.closedAt,kind:'trade',t}));
+  items.sort((a,b)=> a.at===b.at ? 0 : (a.at<b.at?-1:1));
+
+  let cap=st.init, hwm=st.init, debts=[], wins=0, losses=0, sumWin=0, sumLoss=0, sumR=0, nR=0;
+  let bestR=null, worstR=null, maxDD=0, streak=0, streakSign=0;
+  const curve=[{c:cap,dd:0,label:'Départ'}];
+
+  for(const it of items){
+    if(it.kind==='flow'){
+      const a = it.e.type==='in' ? it.e.amount : -it.e.amount;
+      cap+=a; hwm+=a; if(hwm<cap) hwm=cap;
+    } else {
+      const p = it.t.pnl;
+      cap += p;
+      if(p<0){
+        debts.push({from:it.t.id, rest:Math.abs(p)*DEBT_RATIO, at:it.at});
+        losses++; sumLoss+=Math.abs(p);
+        streak = streakSign===-1 ? streak-1 : -1; streakSign=-1;
+      } else if(p>0){
+        let left=p;
+        for(let k=debts.length-1;k>=0 && left>1e-9;k--){       // remboursement : plus récente → plus ancienne
+          const pay=Math.min(left,debts[k].rest); debts[k].rest-=pay; left-=pay;
+        }
+        debts=debts.filter(d=>d.rest>1e-9);
+        wins++; sumWin+=p;
+        streak = streakSign===1 ? streak+1 : 1; streakSign=1;
+      }
+      if(it.t.riskAmount>0){
+        const r=p/it.t.riskAmount; sumR+=r; nR++;
+        if(bestR===null||r>bestR) bestR=r;
+        if(worstR===null||r<worstR) worstR=r;
+      }
+      if(cap>hwm) hwm=cap;
+      const dd = hwm>0 ? (cap-hwm)/hwm : 0;
+      if(dd<maxDD) maxDD=dd;
+      curve.push({c:cap,dd,label:it.t.label||''});
+    }
+  }
+
+  const debt = debts.reduce((s,d)=>s+d.rest,0);
+  const ref = cap*(R_MAX/100);
+  const D = ref>0 ? debt/ref : 0;
+  const f = riskFactor(D);
+  const maxPct = R_MAX*f, stdPct = R_STD*f;
+  const open = (st.trades||[]).filter(t=>t.status==='open');
+  const engaged = open.reduce((s,t)=>s+t.riskAmount,0);
+  const maxAmt = cap*maxPct/100;
+  const available = Math.max(0, maxAmt - engaged);
+
+  return {
+    cap, hwm, debt, D, tier:Math.floor(D/0.5), maxPct, stdPct,
+    maxAmt, stdAmt: cap*stdPct/100, engaged, available, open, curve,
+    dd: hwm>0 ? (cap-hwm)/hwm : 0, maxDD,
+    n:wins+losses, wins, losses,
+    winrate:(wins+losses)?wins/(wins+losses):0,
+    avgR: nR?sumR/nR:0, bestR, worstR,
+    pf: sumLoss>0 ? sumWin/sumLoss : (sumWin>0?Infinity:0),
+    net: cap - st.init - (st.events||[]).reduce((s,e)=>s+(e.type==='in'?e.amount:-e.amount),0),
+    streak, streakSign
+  };
+}
+
+/* Calculateur de position */
+function sizePosition({side,entry,stop,target,risk,cap}){
+  const dist=Math.abs(entry-stop);
+  if(!(dist>0)||!(risk>0)) return null;
+  const size=risk/dist, notional=size*entry;
+  const rr = target ? Math.abs(target-entry)/dist : null;
+  const valid = side==='long' ? stop<entry : stop>entry;
+  return {size,notional,lev:cap>0?notional/cap:0,rr,gain:target?size*Math.abs(target-entry):null,loss:risk,valid,dist};
+}
+
+/* ══════════════════════════════════════════════════════════
+   Couche 2 : ÉTAT + PERSISTANCE
+   ══════════════════════════════════════════════════════════ */
+let S={init:null,events:[],trades:[],seq:1};
+let E=null, TAB='dash';
+const KEY='g:state:v1';
+
+async function load(){ try{const r=await window.storage.get(KEY); if(r&&r.value) S=JSON.parse(r.value);}catch(e){} }
+async function save(){ E=engine(S); try{await window.storage.set(KEY,JSON.stringify(S));}catch(e){} }
+
+/* ══════════════════════════════════════════════════════════
+   Couche 3 : FORMAT
+   ══════════════════════════════════════════════════════════ */
+const nf=(n,d=2)=>new Intl.NumberFormat('fr-CH',{minimumFractionDigits:d,maximumFractionDigits:d}).format(n||0).replace(/\u202f|\u00a0/g,' ');
+const usd=(n,d=2)=>(n<0?'−':'')+nf(Math.abs(n),d)+' $';
+const sgn=(n,d=2)=>(n>0?'+':n<0?'−':'')+nf(Math.abs(n),d)+' $';
+const pct=(n,d=2)=>nf(n,d)+' %';
+const sgnR=n=>(n>0?'+':n<0?'−':'')+nf(Math.abs(n),2)+'R';
+const cls=n=>n>0?'pos':n<0?'neg':'mutc';
+const dstr=iso=>new Date(iso).toLocaleDateString('fr-CH',{day:'2-digit',month:'short'});
+const esc=s=>String(s||'').replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+const num=v=>{const x=parseFloat(String(v).replace(',','.')); return isFinite(x)?x:NaN;};
+
+/* ══════════════════════════════════════════════════════════
+   Couche 4 : INTERFACE
+   ══════════════════════════════════════════════════════════ */
+const ICONS={
+  dash:'<path d="M3 13.5 12 5l9 8.5"/><path d="M5.5 12v7h13v-7"/>',
+  new:'<circle cx="12" cy="12" r="8.5"/><path d="M12 8.2v7.6M8.2 12h7.6"/>',
+  open:'<path d="M3 17l5.5-6 4 3.5L21 6"/><path d="M21 6h-5m5 0v5"/>',
+  hist:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2"/>',
+  stats:'<path d="M5 19V11M12 19V5M19 19v-5"/>',
+  sim:'<path d="M4 18.5c3.5 0 4-11 8-11s4.5 11 8 11"/><path d="M4 12h3"/>'
+};
+const TABS=[['dash','Tableau'],['new','Nouveau'],['open','Ouverts'],['hist','Historique'],['stats','Stats'],['sim','Simulation']];
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=TABS.map(([k,l])=>
+    `<button class="${TAB===k?'on':''}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${l}</button>`).join('');
+}
+function go(k){ TAB=k; render(); window.scrollTo({top:0,behavior:'instant'}); }
+
+function render(){
+  E=engine(S);
+  if(S.init===null){ renderSetup(); return; }
+  renderTabs();
+  const v={dash:vDash,new:vNew,open:vOpen,hist:vHist,stats:vStats,sim:vSim}[TAB]();
+  document.getElementById('app').innerHTML=
+    `<div class="head"><div class="wordmark">G</div><div class="sub">${TABS.find(t=>t[0]===TAB)[1]}</div></div>
+     <div class="fade">${v}</div>`;
+  if(TAB==='new') calcNew();
+  if(TAB==='sim') drawSim();
+}
+
+/* ---------- Onboarding ---------- */
+function renderSetup(){
+  document.getElementById('tabs').style.display='none';
+  document.getElementById('app').innerHTML=`
+  <div style="min-height:78vh;display:flex;flex-direction:column;justify-content:center" class="fade">
+    <div class="wordmark" style="font-size:64px;text-align:center;margin-bottom:6px">G</div>
+    <p style="text-align:center;color:var(--mut);font-size:15px;line-height:1.55;margin:0 0 34px">
+      Tu ne réfléchis plus au risque.<br>G le fait pour toi.</p>
+    <div class="card">
+      <div class="field" style="margin:0">
+        <label>Capital de départ</label>
+        <input id="i-init" type="text" inputmode="decimal" placeholder="10 000" autofocus>
+      </div>
+    </div>
+    <button class="btn" onclick="doSetup()">Démarrer</button>
+    <p style="text-align:center;color:var(--dim);font-size:12px;margin-top:18px">
+      Risque max 5 % · Risque standard 2.5 % · valeurs fixes</p>
+  </div>`;
+}
+async function doSetup(){
+  const v=num(document.getElementById('i-init').value);
+  if(!(v>0)) return shake('i-init');
+  S={init:v,events:[],trades:[],seq:1};
+  document.getElementById('tabs').style.display='';
+  await save(); render();
+}
+function shake(id){const el=document.getElementById(id);el.style.borderColor='var(--red)';el.focus();
+  setTimeout(()=>el.style.borderColor='',900);}
+
+/* ---------- Graphique ---------- */
+function chart(curve){
+  if(curve.length<2) return `<div class="empty"><div class="e2">La courbe apparaît dès le premier trade clôturé.</div></div>`;
+  const W=520,H=150,P=6;
+  const ys=curve.map(p=>p.c), lo=Math.min(...ys), hi=Math.max(...ys), span=(hi-lo)||1;
+  const X=i=>P+i*(W-2*P)/(curve.length-1);
+  const Y=v=>H-P-((v-lo)/span)*(H-2*P-16)-8;
+  const line=curve.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(p.c).toFixed(1)}`).join(' ');
+  const area=`${line} L${X(curve.length-1).toFixed(1)} ${H} L${P} ${H} Z`;
+  const up=curve[curve.length-1].c>=curve[0].c;
+  const col=up?'var(--ocean2)':'var(--red)';
+  const dds=curve.map(p=>p.dd), worst=Math.min(...dds,-0.0001);
+  const bars=curve.map((p,i)=>{const h=Math.max(1,(p.dd/worst)*34);
+    return `<rect x="${(X(i)-2).toFixed(1)}" y="${(40-h).toFixed(1)}" width="4" height="${h.toFixed(1)}" rx="1.5" fill="rgba(255,107,122,${0.25+0.55*(p.dd/worst)})"/>`;}).join('');
+  return `
+  <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <defs><linearGradient id="gc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${up?'#56C8FF':'#FF6B7A'}" stop-opacity=".28"/>
+      <stop offset="1" stop-color="${up?'#56C8FF':'#FF6B7A'}" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#gc)"/>
+    <path d="${line}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <circle cx="${X(curve.length-1).toFixed(1)}" cy="${Y(curve[curve.length-1].c).toFixed(1)}" r="3.4" fill="#fff"/>
+  </svg>
+  <svg class="ddchart" viewBox="0 0 ${W} 40" preserveAspectRatio="none">${bars}</svg>
+  <div class="row" style="padding:2px 16px 0"><span class="small">Drawdown · pire ${pct(worst*100,1)}</span>
+    <span class="small">${curve.length-1} trade${curve.length>2?'s':''}</span></div>`;
+}
+
+/* ---------- Réglette de risque (élément signature) ---------- */
+function ladder(e){
+  const f=e.maxPct/R_MAX;                       // 1 → 0
+  const p=Math.max(2,Math.min(100,f*100));
+  const ticks=[[100,'5 %'],[75,'3.75'],[50,'2.5 %'],[25,'1.25'],[0,'0']];
+  return `<div class="ladder">
+    <div class="rail"></div><div class="railfill" style="width:${p}%"></div>
+    <div class="knob" style="left:${p}%"></div>
+    ${ticks.map(([x,l])=>`<div class="tick" style="left:${x}%"><b></b>${l}</div>`).join('')}
+  </div>`;
+}
+
+/* ---------- Vue 1 · Tableau de bord ---------- */
+function vDash(){
+  const e=E, dep=S.events.reduce((s,x)=>s+(x.type==='in'?x.amount:-x.amount),0);
+  const varAbs=e.cap-S.init-dep, varPct=(S.init+dep)>0?varAbs/(S.init+dep)*100:0;
+  return `
+  <div class="card">
+    <div class="row"><span class="lbl">Capital actuel</span>
+      <button class="chip" style="padding:6px 11px;font-size:12px" onclick="sheetFlow()">Dépôt / retrait</button></div>
+    <div class="big num">${usd(e.cap)}</div>
+    <div class="row" style="margin-top:12px">
+      <span class="${cls(varAbs)} num" style="font-size:14px;font-weight:600">${sgn(varAbs)} · ${varAbs>=0?'+':'−'}${nf(Math.abs(varPct),2)} %</span>
+      <span class="pill ${e.dd<-0.0001?'r':'g'}">Drawdown ${pct(e.dd*100,2)}</span>
+    </div>
+  </div>
+
+  <div class="card flush">${chart(e.curve)}</div>
+
+  <div class="card">
+    <div class="lbl">Risque autorisé maintenant</div>
+    ${ladder(e)}
+    <div class="grid2" style="margin-top:16px">
+      <div>
+        <div class="small" style="margin-bottom:4px">Risque Max</div>
+        <div class="mid num" style="color:var(--ocean2)">${pct(e.maxPct)}</div>
+        <div class="small num">${usd(e.maxAmt)}</div>
+      </div>
+      <div>
+        <div class="small" style="margin-bottom:4px">Risque Standard</div>
+        <div class="mid num">${pct(e.stdPct)}</div>
+        <div class="small num">${usd(e.stdAmt)}</div>
+      </div>
+    </div>
+    ${e.engaged>0?`<div class="sep"></div>
+      <div class="row"><span class="small">Déjà engagé sur ${e.open.length} trade${e.open.length>1?'s':''}</span>
+      <span class="num" style="font-weight:600">${usd(e.engaged)}</span></div>
+      <div class="row" style="margin-top:8px"><span class="small">Disponible immédiatement</span>
+      <span class="num" style="font-weight:600;color:var(--ocean2)">${usd(e.available)}</span></div>`:''}
+  </div>
+
+  <div class="card">
+    <div class="lbl">Dette de récupération</div>
+    ${e.debt>0.005?`
+      <div class="big num" style="font-size:30px;color:var(--amber)">${usd(e.debt)}</div>
+      <div class="small" style="margin-top:8px">à récupérer pour revenir au droit plein de 5 %${e.tier>0?` · palier ${e.tier+1}`:''}</div>
+      <div style="height:6px;border-radius:6px;background:rgba(255,255,255,.06);margin-top:14px;overflow:hidden">
+        <div style="height:100%;width:${Math.min(100,e.maxPct/R_MAX*100)}%;border-radius:6px;background:linear-gradient(90deg,var(--amber),var(--ocean2));transition:width .7s"></div>
+      </div>`
+    :`<div class="big num" style="font-size:30px;color:var(--green)">0.00 $</div>
+      <div class="small" style="margin-top:8px">Aucune dette. Droit au risque plein.</div>`}
+  </div>
+
+  ${e.open.length?`<div class="card">
+    <div class="row" style="margin-bottom:6px"><span class="lbl">Trades ouverts</span>
+      <span class="pill">${e.open.length}</span></div>
+    ${e.open.map(t=>itemOpen(t,true)).join('')}
+  </div>`:''}
+
+  <button class="btn" onclick="go('new')">Nouveau trade</button>`;
+}
+
+/* ---------- Vue 2 · Nouveau trade ---------- */
+let NT={side:'long',mode:'std'};
+function vNew(){
+  const e=E;
+  return `
+  <div class="card">
+    <div class="seg" style="margin-bottom:14px">
+      <button class="${NT.side==='long'?'on up':''}" onclick="NT.side='long';render()">Long</button>
+      <button class="${NT.side==='short'?'on dn':''}" onclick="NT.side='short';render()">Short</button>
+    </div>
+    <div class="field"><label>Prix d'entrée</label><input id="f-entry" type="text" inputmode="decimal" placeholder="0.00" value="${NT.entry??''}" oninput="NT.entry=this.value;calcNew()"></div>
+    <div class="field"><label>Stop loss</label><input id="f-stop" type="text" inputmode="decimal" placeholder="0.00" value="${NT.stop??''}" oninput="NT.stop=this.value;calcNew()"></div>
+    <div class="field" style="margin-bottom:16px"><label>Cible <span style="text-transform:none;letter-spacing:0">(optionnelle)</span></label><input id="f-tgt" type="text" inputmode="decimal" placeholder="0.00" value="${NT.target??''}" oninput="NT.target=this.value;calcNew()"></div>
+    <div class="seg">
+      <button class="${NT.mode==='std'?'on':''}" onclick="NT.mode='std';render()">Standard ${nf(e.stdPct,2)} %</button>
+      <button class="${NT.mode==='max'?'on':''}" onclick="NT.mode='max';render()">Max ${nf(e.maxPct,2)} %</button>
+    </div>
+  </div>
+  <div id="calcout"></div>`;
+}
+function calcNew(){
+  const e=E, out=document.getElementById('calcout'); if(!out) return;
+  const entry=num(NT.entry), stop=num(NT.stop), target=NT.target?num(NT.target):null;
+  const want = NT.mode==='max'? e.maxAmt : e.stdAmt;
+  const risk = Math.min(want, e.available);
+  const capped = risk < want - 0.005;
+
+  if(!isFinite(entry)||!isFinite(stop)||entry===stop){
+    out.innerHTML=`<div class="card"><div class="empty">
+      <div class="e1">${usd(risk)} disponibles à risquer</div>
+      <div class="e2">Entre le prix d'entrée et le stop pour obtenir la taille exacte.</div></div></div>`;
+    return;
+  }
+  const r=sizePosition({side:NT.side,entry,stop,target,risk,cap:e.cap});
+  if(!r.valid){
+    out.innerHTML=`<div class="card"><div class="empty">
+      <div class="e1" style="color:var(--red)">Stop du mauvais côté</div>
+      <div class="e2">En ${NT.side==='long'?'long, le stop doit être sous l\'entrée':'short, le stop doit être au-dessus de l\'entrée'}.</div></div></div>`;
+    return;
+  }
+  if(risk<=0.005){
+    out.innerHTML=`<div class="card"><div class="empty">
+      <div class="e1" style="color:var(--amber)">Aucun risque disponible</div>
+      <div class="e2">Tout ton droit au risque est engagé sur les trades ouverts. Clôture d'abord.</div></div></div>`;
+    return;
+  }
+  out.innerHTML=`
+  <div class="card fade">
+    <div class="lbl">Taille de position</div>
+    <div class="big num" style="color:var(--ocean2)">${nf(r.size,r.size<10?4:2)}</div>
+    <div class="small num" style="margin-top:6px">${usd(r.notional)} de notionnel · levier ${nf(r.lev,2)}×</div>
+    <div class="sep"></div>
+    <div class="grid2">
+      <div><div class="small">Montant risqué</div><div class="mid num neg">${usd(risk)}</div></div>
+      <div><div class="small">Gain potentiel</div><div class="mid num ${r.gain?'pos':'mutc'}">${r.gain?usd(r.gain):'—'}</div></div>
+    </div>
+    <div class="sep"></div>
+    <div class="row"><span class="small">Ratio risque / rendement</span><span class="num" style="font-weight:600">${r.rr?nf(r.rr,2)+' : 1':'—'}</span></div>
+    <div class="row" style="margin-top:9px"><span class="small">Si ce trade perd, capital</span><span class="num" style="font-weight:600">${usd(e.cap-risk)}</span></div>
+    <div class="row" style="margin-top:9px"><span class="small">Droit au risque après cette perte</span><span class="num" style="font-weight:600;color:var(--amber)">${pct(afterLoss(risk),2)}</span></div>
+    ${capped?`<div class="sep"></div><div class="small" style="color:var(--amber)">Plafonné : ${usd(want)} demandés, ${usd(risk)} réellement disponibles après les trades ouverts.</div>`:''}
+  </div>
+  <button class="btn" onclick="openTrade(${risk},${entry},${stop},${target??'null'},${r.size})">Ouvrir la position</button>
+  <div style="height:10px"></div>
+  <button class="btn ghost sm" onclick="NT={side:NT.side,mode:NT.mode};render()">Effacer</button>`;
+}
+function afterLoss(risk){ // droit au risque simulé si ce trade part au stop
+  const cap=E.cap-risk, debt=E.debt+risk*DEBT_RATIO, ref=cap*(R_MAX/100);
+  return R_MAX*riskFactor(ref>0?debt/ref:0);
+}
+async function openTrade(risk,entry,stop,target,size){
+  S.trades.push({id:S.seq++,side:NT.side,entry,stop,target,size,riskAmount:risk,
+    mode:NT.mode,status:'open',openedAt:new Date().toISOString(),
+    label:(NT.side==='long'?'L':'S')+' '+nf(entry,2)});
+  NT={side:NT.side,mode:NT.mode};
+  await save(); go('open');
+}
+
+/* ---------- Vue 3 · Trades ouverts ---------- */
+function itemOpen(t,compact){
+  const col=t.side==='long'?'var(--green)':'var(--red)';
+  return `<div class="item" onclick="sheetClose(${t.id})">
+    <div class="dot" style="background:${col}"></div>
+    <div class="mainl">
+      <div class="t1">${t.side==='long'?'Long':'Short'} @ ${nf(t.entry,2)}</div>
+      <div class="t2 num">Stop ${nf(t.stop,2)}${t.target?' · Cible '+nf(t.target,2):''} · ${dstr(t.openedAt)}</div>
+    </div>
+    <div class="val"><div class="num neg">−${nf(t.riskAmount,2)} $</div>
+      <div class="t2">${compact?'risque':'engagé'}</div></div>
+  </div>`;
+}
+function vOpen(){
+  if(!E.open.length) return `<div class="card"><div class="empty">
+    <div class="e1">Aucune position ouverte</div>
+    <div class="e2">Tout ton droit au risque est disponible : ${usd(E.maxAmt)}.</div>
+    <div style="height:18px"></div><button class="btn sm" onclick="go('new')">Nouveau trade</button></div></div>`;
+  return `<div class="card">
+    <div class="row" style="margin-bottom:4px"><span class="lbl">Risque engagé</span>
+      <span class="num" style="font-weight:600">${usd(E.engaged)}</span></div>
+    <div class="small">Un trade ouvert reste risqué à 100 % de son risque initial jusqu'à sa clôture, quoi qu'il arrive au stop.</div>
+    <div class="sep"></div>
+    ${E.open.map(t=>itemOpen(t)).join('')}
+  </div>
+  <div class="card"><div class="row"><span class="small">Encore disponible</span>
+    <span class="mid num" style="color:var(--ocean2)">${usd(E.available)}</span></div></div>`;
+}
+
+/* ---------- Clôture ---------- */
+let CL={};
+function sheetClose(id){
+  const t=S.trades.find(x=>x.id===id); if(!t) return;
+  CL={id,mode:'R',val:''};
+  openSheet(`<h3>Clôturer · ${t.side==='long'?'Long':'Short'} @ ${nf(t.entry,2)}</h3>
+    <div class="small" style="margin-bottom:14px">Risque engagé ${usd(t.riskAmount)} · 1R = ${usd(t.riskAmount)}</div>
+    <div class="seg" style="margin-bottom:14px">
+      <button class="on" id="m-R" onclick="clMode('R')">Résultat en R</button>
+      <button id="m-U" onclick="clMode('U')">Résultat en $</button>
+    </div>
+    <div class="chipwrap" id="cl-chips" style="margin-bottom:14px">
+      ${[-1,-0.5,-0.25,0,1,2,3].map(r=>`<button class="chip ${r>0?'up':r<0?'dn':''}" onclick="clSet(${r})">${r>0?'+':''}${r}R</button>`).join('')}
+    </div>
+    <div class="field"><label id="cl-lab">Résultat en R</label>
+      <input id="cl-val" type="text" inputmode="decimal" placeholder="ex. 1.8" oninput="CL.val=this.value;clPrev()"></div>
+    <div class="field"><label>Frais (optionnel)</label>
+      <input id="cl-fee" type="text" inputmode="decimal" placeholder="0.00" oninput="CL.fee=this.value;clPrev()"></div>
+    <div class="card" id="cl-prev" style="margin:6px 0 16px"></div>
+    <button class="btn" onclick="doClose()">Enregistrer la clôture</button>
+    <div style="height:10px"></div>
+    <button class="btn danger sm" onclick="delTrade(${id})">Supprimer ce trade</button>`);
+  clPrev();
+}
+function clMode(m){CL.mode=m;
+  document.getElementById('m-R').className=m==='R'?'on':'';
+  document.getElementById('m-U').className=m==='U'?'on':'';
+  document.getElementById('cl-lab').textContent=m==='R'?'Résultat en R':'Résultat net en $';
+  document.getElementById('cl-chips').style.display=m==='R'?'flex':'none';
+  clPrev();}
+function clSet(r){CL.mode='R';CL.val=String(r);document.getElementById('cl-val').value=r;clMode('R');}
+function clPnl(){
+  const t=S.trades.find(x=>x.id===CL.id); if(!t) return NaN;
+  const v=num(CL.val); if(!isFinite(v)) return NaN;
+  const fee=isFinite(num(CL.fee))?num(CL.fee):0;
+  return (CL.mode==='R' ? v*t.riskAmount : v) - fee;
+}
+function clPrev(){
+  const el=document.getElementById('cl-prev'); if(!el) return;
+  const p=clPnl();
+  if(!isFinite(p)){el.innerHTML=`<div class="small">Saisis le résultat pour voir l'impact sur ton capital et ton droit au risque.</div>`;return;}
+  const sim=structuredClone(S); const t=sim.trades.find(x=>x.id===CL.id);
+  t.status='closed'; t.pnl=p; t.closedAt=new Date().toISOString();
+  const a=engine(sim);
+  el.innerHTML=`
+    <div class="row"><span class="small">Résultat net</span><span class="mid num ${cls(p)}">${sgn(p)}</span></div>
+    <div class="row" style="margin-top:9px"><span class="small">Capital</span><span class="num" style="font-weight:600">${usd(E.cap)} → ${usd(a.cap)}</span></div>
+    <div class="row" style="margin-top:9px"><span class="small">Droit au risque</span><span class="num" style="font-weight:600;color:${a.maxPct>=E.maxPct?'var(--green)':'var(--amber)'}">${pct(E.maxPct)} → ${pct(a.maxPct)}</span></div>
+    <div class="row" style="margin-top:9px"><span class="small">Dette</span><span class="num" style="font-weight:600">${usd(E.debt)} → ${usd(a.debt)}</span></div>`;
+}
+async function doClose(){
+  const p=clPnl(); if(!isFinite(p)) return shake('cl-val');
+  const t=S.trades.find(x=>x.id===CL.id);
+  t.status='closed'; t.pnl=p; t.closedAt=new Date().toISOString();
+  closeSheet(); await save(); go('dash');
+}
+async function delTrade(id){
+  S.trades=S.trades.filter(t=>t.id!==id);
+  closeSheet(); await save(); render();
+}
+
+/* ---------- Vue 4 · Historique ---------- */
+function vHist(){
+  const done=S.trades.filter(t=>t.status==='closed').sort((a,b)=>b.closedAt<a.closedAt?-1:1);
+  const flows=S.events.slice().reverse();
+  if(!done.length&&!flows.length) return `<div class="card"><div class="empty">
+    <div class="e1">Historique vide</div><div class="e2">Chaque trade clôturé apparaîtra ici et pourra être corrigé.</div></div></div>`;
+  return `<div class="card">
+    <div class="lbl" style="margin-bottom:4px">Trades clôturés</div>
+    <div class="small" style="margin-bottom:6px">Toute modification recalcule capital, drawdown, dette et statistiques.</div>
+    ${done.length?done.map(t=>{const r=t.riskAmount?t.pnl/t.riskAmount:0;return `
+      <div class="item" onclick="sheetEdit(${t.id})">
+        <div class="dot" style="background:${t.pnl>=0?'var(--green)':'var(--red)'}"></div>
+        <div class="mainl"><div class="t1">${t.side==='long'?'Long':'Short'} @ ${nf(t.entry,2)}</div>
+          <div class="t2 num">${dstr(t.closedAt)} · risque ${nf(t.riskAmount,2)} $ · ${t.mode==='max'?'Max':'Standard'}</div></div>
+        <div class="val"><div class="num ${cls(t.pnl)}">${sgn(t.pnl)}</div><div class="t2 num">${sgnR(r)}</div></div>
+      </div>`}).join('') : `<div class="empty"><div class="e2">Aucun trade clôturé.</div></div>`}
+  </div>
+  ${flows.length?`<div class="card"><div class="lbl" style="margin-bottom:4px">Dépôts et retraits</div>
+    ${flows.map((f,i)=>`<div class="item">
+      <div class="dot" style="background:var(--ocean)"></div>
+      <div class="mainl"><div class="t1">${f.type==='in'?'Dépôt':'Retrait'}</div><div class="t2">${dstr(f.at)}</div></div>
+      <div class="val"><span class="num">${f.type==='in'?'+':'−'}${nf(f.amount,2)} $</span></div>
+      <button class="chip" style="padding:6px 10px;font-size:12px" onclick="delFlow(${S.events.length-1-i})">✕</button>
+    </div>`).join('')}</div>`:''}`;
+}
+function sheetEdit(id){
+  const t=S.trades.find(x=>x.id===id);
+  CL={id,mode:'R',val:String(+(t.pnl/t.riskAmount).toFixed(4)),fee:''};
+  sheetClose(id);
+  document.getElementById('cl-val').value=CL.val; clPrev();
+}
+async function delFlow(i){ S.events.splice(i,1); await save(); render(); }
+
+/* ---------- Dépôt / retrait ---------- */
+function sheetFlow(){
+  openSheet(`<h3>Mouvement de capital</h3>
+    <div class="seg" style="margin-bottom:14px">
+      <button class="on up" id="fl-in" onclick="flowType('in')">Dépôt</button>
+      <button id="fl-out" onclick="flowType('out')">Retrait</button>
+    </div>
+    <div class="field"><label>Montant</label><input id="fl-amt" type="text" inputmode="decimal" placeholder="0.00" autofocus></div>
+    <div class="small" style="margin-bottom:16px">Les mouvements de capital ajustent le plus haut historique : ils ne créent ni gain, ni drawdown, ni dette.</div>
+    <button class="btn" onclick="doFlow()">Enregistrer</button>`);
+  FL='in';
+}
+let FL='in';
+function flowType(t){FL=t;
+  document.getElementById('fl-in').className=t==='in'?'on up':'';
+  document.getElementById('fl-out').className=t==='out'?'on dn':'';}
+async function doFlow(){
+  const v=num(document.getElementById('fl-amt').value);
+  if(!(v>0)) return shake('fl-amt');
+  S.events.push({type:FL,amount:v,at:new Date().toISOString()});
+  closeSheet(); await save(); render();
+}
+
+/* ---------- Vue 5 · Statistiques ---------- */
+function vStats(){
+  const e=E;
+  if(!e.n) return `<div class="card"><div class="empty">
+    <div class="e1">Pas encore de données</div><div class="e2">Les statistiques se construisent à partir des trades clôturés.</div></div></div>`;
+  const cell=(l,v,c='')=>`<div class="card" style="margin:0;padding:15px">
+    <div class="small" style="font-size:11.5px">${l}</div><div class="mid num ${c}" style="margin-top:5px">${v}</div></div>`;
+  return `
+  <div class="card flush">${chart(e.curve)}</div>
+  <div class="grid2" style="margin-bottom:12px">
+    ${cell('Trades clôturés',e.n)}
+    ${cell('Taux de réussite',nf(e.winrate*100,1)+' %',e.winrate>=.5?'pos':'')}
+    ${cell('Espérance / trade',sgnR(e.avgR),cls(e.avgR))}
+    ${cell('Facteur de profit',e.pf===Infinity?'∞':nf(e.pf,2),e.pf>=1?'pos':'neg')}
+    ${cell('Meilleur trade',e.bestR!==null?sgnR(e.bestR):'—','pos')}
+    ${cell('Pire trade',e.worstR!==null?sgnR(e.worstR):'—','neg')}
+    ${cell('Drawdown max',pct(e.maxDD*100,2),'neg')}
+    ${cell('Série en cours',(e.streakSign>0?'+':'')+e.streak,e.streakSign>0?'pos':'neg')}
+  </div>
+  <div class="card">
+    <div class="row"><span class="small">Gagnants / perdants</span><span class="num" style="font-weight:600"><span class="pos">${e.wins}</span> / <span class="neg">${e.losses}</span></span></div>
+    <div class="sep"></div>
+    <div class="row"><span class="small">Plus haut historique</span><span class="num" style="font-weight:600">${usd(e.hwm)}</span></div>
+    <div class="row" style="margin-top:9px"><span class="small">Résultat net de trading</span><span class="num ${cls(e.net)}" style="font-weight:600">${sgn(e.net)}</span></div>
+  </div>
+  <button class="btn ghost sm" onclick="reset()">Réinitialiser toutes les données</button>`;
+}
+async function reset(){
+  openSheet(`<h3>Tout effacer ?</h3>
+    <div class="small" style="margin-bottom:18px">Trades, historique et capital seront définitivement supprimés. Cette action est irréversible.</div>
+    <button class="btn danger" onclick="doReset()">Oui, tout effacer</button>
+    <div style="height:10px"></div><button class="btn ghost sm" onclick="closeSheet()">Annuler</button>`);
+}
+async function doReset(){
+  S={init:null,events:[],trades:[],seq:1};
+  try{await window.storage.delete(KEY);}catch(e){}
+  closeSheet(); render();
+}
+
+/* ---------- Vue 6 · Simulation ---------- */
+let SIM={seq:[],mode:'std'};
+function vSim(){
+  return `
+  <div class="card">
+    <div class="lbl" style="margin-bottom:6px">Bac à sable</div>
+    <div class="small">Enchaîne des résultats en R depuis ton état actuel. Tes vraies données ne bougent pas.</div>
+    <div class="seg" style="margin-top:14px">
+      <button class="${SIM.mode==='std'?'on':''}" onclick="SIM.mode='std';render()">Risque Standard</button>
+      <button class="${SIM.mode==='max'?'on':''}" onclick="SIM.mode='max';render()">Risque Max</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="lbl" style="margin-bottom:12px">Ajouter un résultat</div>
+    <div class="chipwrap">
+      ${[-1,-0.5,-0.25,0.5,1,2,3,5].map(r=>`<button class="chip ${r>0?'up':'dn'}" onclick="simAdd(${r})">${r>0?'+':''}${r}R</button>`).join('')}
+    </div>
+    ${SIM.seq.length?`<div class="sep"></div>
+      <div class="chipwrap">${SIM.seq.map((r,i)=>`<span class="simchip"><span class="${cls(r)}">${sgnR(r)}</span>
+        <button onclick="simDel(${i})" style="background:none;border:none;color:var(--dim);padding:0;font-size:14px">✕</button></span>`).join('')}</div>
+      <div style="height:12px"></div>
+      <button class="btn ghost sm" onclick="SIM.seq=[];render()">Vider la séquence</button>`:''}
+  </div>
+  <div id="simout"></div>`;
+}
+function simAdd(r){SIM.seq.push(r);render();}
+function simDel(i){SIM.seq.splice(i,1);render();}
+function drawSim(){
+  const out=document.getElementById('simout'); if(!out) return;
+  if(!SIM.seq.length){out.innerHTML=`<div class="card"><div class="empty">
+    <div class="e1">Séquence vide</div><div class="e2">Ajoute des résultats pour voir la trajectoire de ton capital et de ton droit au risque.</div></div></div>`;return;}
+  const sim=structuredClone(S); let id=100000;
+  let now=Date.now();
+  for(const r of SIM.seq){
+    const st=engine(sim);
+    const risk = SIM.mode==='max'? st.maxAmt : st.stdAmt;
+    now+=60000;
+    sim.trades.push({id:id++,side:'long',entry:1,stop:0,target:null,size:0,riskAmount:risk,mode:SIM.mode,
+      status:'closed',pnl:r*risk,openedAt:new Date(now).toISOString(),closedAt:new Date(now).toISOString(),label:'sim'});
+  }
+  const a=engine(sim);
+  const d=(l,before,after,fmt,inv)=>{
+    const up=after>=before, good=inv?!up:up;
+    return `<div class="row" style="margin-top:10px"><span class="small">${l}</span>
+      <span class="num" style="font-weight:600">${fmt(before)} <span style="color:var(--dim)">→</span>
+      <span style="color:${good?'var(--green)':'var(--red)'}">${fmt(after)}</span></span></div>`;};
+  out.innerHTML=`
+  <div class="card flush fade">${chart(a.curve)}</div>
+  <div class="card fade">
+    <div class="lbl">Après ${SIM.seq.length} trade${SIM.seq.length>1?'s':''}</div>
+    <div class="big num" style="font-size:32px">${usd(a.cap)}</div>
+    ${d('Capital',E.cap,a.cap,v=>usd(v))}
+    ${d('Droit au risque',E.maxPct,a.maxPct,v=>pct(v))}
+    ${d('Dette',E.debt,a.debt,v=>usd(v),true)}
+    ${d('Drawdown',E.dd*100,a.dd*100,v=>pct(v))}
+    <div class="sep"></div>
+    <div class="small">Simulation isolée. Aucune donnée réelle n'est modifiée.</div>
+  </div>`;
+}
+
+/* ---------- Sheet ---------- */
+function openSheet(html){
+  const s=document.getElementById('sheet');
+  s.innerHTML='<div class="grab"></div>'+html;
+  s.classList.add('on'); document.getElementById('scrim').classList.add('on');
+}
+function closeSheet(){
+  document.getElementById('sheet').classList.remove('on');
+  document.getElementById('scrim').classList.remove('on');
+}
+document.getElementById('scrim').onclick=closeSheet;
+
+/* ---------- Boot ---------- */
+(async()=>{ await load(); render(); })();
+</script>
+</body>
+</html>
